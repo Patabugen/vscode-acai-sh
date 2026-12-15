@@ -1,4 +1,11 @@
 /**
+ * Spots anything in a file that looks like an ACID or partial ref, so the extension knows what it
+ * might need to highlight, link or flag.
+ *
+ * It only judges how the text looks. Whether a ref points at a real spec is decided elsewhere.
+ */
+
+/**
  * @typedef {object} Reference
  * @property {number} start Offset of the first character in the text.
  * @property {number} end Offset just after the last character.
