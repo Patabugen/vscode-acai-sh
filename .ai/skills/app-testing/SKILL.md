@@ -13,6 +13,7 @@ description: "Records this project's test priorities: high-risk areas, must-test
 **Do**
 
 - Write one plain named `test()` per behaviour.
+- Order tests happy path first, then edge cases, then error handling, each group under a `// Happy path`, `// Edge cases` or `// Error handling` comment.
 - Put each input in a named variable (`const versionNumber = 'v1.2.3';`), call the real function, then assert on what it returns.
 - Write each input in full inside its test, even when it repeats another test.
 - Start an inline YAML spec straight after the backtick at column 0, so `feature:` is line 0.

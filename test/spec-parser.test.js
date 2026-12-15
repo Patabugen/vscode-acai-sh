@@ -11,6 +11,8 @@ const { parseSpec } = require('../src/spec-parser');
 // Each spec starts straight after its opening backtick, and lines count from 0 as VS Code does,
 // so `feature:` is line 0. The YAML sits at column 0 so its own indentation stays correct.
 suite('parseSpec', () => {
+    // Happy path
+
     test('reads the feature name', () => {
         const yaml = `feature:
     name: my-feature`;
@@ -72,6 +74,8 @@ components:
         assert.deepStrictEqual(spec.groups.ITEMS.requirements['1-1'], { line: 5, deprecated: false });
     });
 
+    // Edge cases
+
     test('acid-links.REFERENCES.2: reads a requirement written as an object', () => {
         const yaml = `feature:
     name: my-feature
@@ -128,6 +132,8 @@ components:
 
         assert.deepStrictEqual(spec.groups.OLD.requirements['1'], { line: 6, deprecated: false });
     });
+
+    // Error handling
 
     test('acid-links.SPECS.3: throws on broken YAML', () => {
         const brokenYaml = 'feature: [';
