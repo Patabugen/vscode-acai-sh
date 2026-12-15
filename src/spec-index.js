@@ -22,6 +22,15 @@ class SpecIndex {
      */
     #specs = new Map();
 
+    #onDidChange = new vscode.EventEmitter();
+
+    /**
+     * Fires after every reload, so anything showing refs can refresh.
+     *
+     * @type {vscode.Event<void>}
+     */
+    onDidChange = this.#onDidChange.event;
+
     /**
      * Each reload waits for the one before it, so an older reload can't finish last and put back
      * specs that have since changed.
@@ -114,6 +123,7 @@ class SpecIndex {
         }
 
         this.#specs = specs;
+        this.#onDidChange.fire();
     }
 
     /**

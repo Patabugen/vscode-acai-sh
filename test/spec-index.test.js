@@ -176,6 +176,18 @@ components:
         await waitFor(() => index.resolve(ref).length === 0, 'The deleted spec was never dropped');
     });
 
+    test('acid-links.REFERENCES.4: tells listeners when specs have reloaded', async () => {
+        const index = new SpecIndex();
+        let reloaded = false;
+        index.onDidChange(() => {
+            reloaded = true;
+        });
+
+        await index.reload();
+
+        assert.strictEqual(reloaded, true, 'Highlights rely on this to refresh after a reload');
+    });
+
     // Edge cases
 
     test('acid-links.REFERENCES.2: resolves an ACID to a deprecated requirement', async () => {

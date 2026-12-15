@@ -6,6 +6,7 @@
 const vscode = require('vscode');
 const { SpecIndex } = require('./src/spec-index');
 const { definitionsAt } = require('./src/definitions');
+const { startHighlighting } = require('./src/decorations');
 
 /**
  * @param {vscode.ExtensionContext} context
@@ -16,6 +17,7 @@ async function activate(context) {
     // VS Code disposes everything in `subscriptions` when the extension stops.
     context.subscriptions.push(
         index.watch(),
+        startHighlighting(index),
         // Every file type, saved or not (acid-links.REFERENCES.1).
         vscode.languages.registerDefinitionProvider([{ scheme: 'file' }, { scheme: 'untitled' }], {
             provideDefinition: (document, position) => definitionsAt(index, document, position),
