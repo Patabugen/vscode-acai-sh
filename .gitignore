@@ -2,3 +2,23 @@ node_modules
 .vscode-test/
 *.vsix
 .env
+
+# Dev-specific AI Development stuff - not tracked in git.
+# CLAUDE.md and the .claude/skills link (to .ai/skills) are committed on purpose.
+.agents
+.mcp.json
+boost.json
+opencode.json
+.gemini
+.cursor
+.codex
+.junie
+GEMINI.md
+AGENTS.md
+.claude/*
+!.claude/skills
+.context/
+polyscope.json
+.ai/guidelines/*.local.md
+.github/skills
+/auth.json
