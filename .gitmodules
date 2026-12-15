@@ -1,0 +1,4 @@
+[submodule ".reference/vscode-docs"]
+	path = .reference/vscode-docs
+	url = https://github.com/microsoft/vscode-docs.git
+	shallow = true

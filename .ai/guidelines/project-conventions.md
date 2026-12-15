@@ -18,6 +18,7 @@ An unofficial VS Code extension for acai.sh. It makes ACID references in code cl
 - Types come from JSDoc, checked by `jsconfig.json` (`checkJs: true`). Add JSDoc types rather than converting to TypeScript.
 - Tests use Mocha's TDD interface (`suite` / `test`) and live in `test/**/*.test.js`.
 - New features need an acai spec first. Load `/app-acai` before writing or changing one.
+- Load `/app-vscode` before working with the VS Code API to access documentation.
 
 # Terminology
 

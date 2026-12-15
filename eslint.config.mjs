@@ -1,6 +1,8 @@
 import globals from "globals";
 
 export default [{
+    ignores: [".reference/"],
+}, {
     files: ["**/*.js"],
     languageOptions: {
         globals: {
