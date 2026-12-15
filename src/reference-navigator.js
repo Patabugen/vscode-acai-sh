@@ -1,7 +1,7 @@
 /**
  * Lets Cmd/Ctrl+click, F12 and Peek on an ACID or partial ref open the spec it points at.
  *
- * @see test/definitions.test.js
+ * @see test/reference-navigator.test.js
  */
 
 const vscode = require('vscode');

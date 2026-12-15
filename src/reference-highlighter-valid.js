@@ -1,7 +1,7 @@
 /**
  * Highlight ACID references so they look like links.
  *
- * @see test/decorations.test.js
+ * @see test/reference-highlighter-valid.test.js
  */
 
 const vscode = require('vscode');

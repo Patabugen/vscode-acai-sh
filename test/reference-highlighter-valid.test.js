@@ -11,7 +11,7 @@
 const assert = require('assert');
 const vscode = require('vscode');
 const { SpecIndex } = require('../src/spec-index');
-const { resolvedRanges } = require('../src/decorations');
+const { resolvedRanges } = require('../src/reference-highlighter-valid');
 const { emptyWorkspace, writeFile } = require('./helpers');
 
 suite('resolvedRanges', () => {

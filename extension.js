@@ -5,8 +5,8 @@
 
 const vscode = require('vscode');
 const { SpecIndex } = require('./src/spec-index');
-const { definitionsAt } = require('./src/definitions');
-const { startHighlighting } = require('./src/decorations');
+const { definitionsAt } = require('./src/reference-navigator');
+const { startHighlighting } = require('./src/reference-highlighter-valid');
 
 /**
  * @param {vscode.ExtensionContext} context

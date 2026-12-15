@@ -2,7 +2,7 @@
  * Makes sure Cmd/Ctrl+click, F12 and Peek on a ref open the right spec at the right line, through
  * the running extension.
  *
- * @see src/definitions.js
+ * @see src/reference-navigator.js
  */
 
 const assert = require('assert');
