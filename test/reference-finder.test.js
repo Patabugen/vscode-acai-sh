@@ -1,6 +1,8 @@
 /**
  * Sets out what counts as an ACID or partial ref, and what doesn't. Add a test here whenever
  * those rules change.
+ *
+ * @see findReferences
  */
 
 const assert = require('assert');

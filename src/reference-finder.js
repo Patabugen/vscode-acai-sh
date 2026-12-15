@@ -3,6 +3,8 @@
  * might need to highlight, link or flag.
  *
  * It only judges how the text looks. Whether a ref points at a real spec is decided elsewhere.
+ *
+ * @see test/reference-finder.test.js
  */
 
 /**

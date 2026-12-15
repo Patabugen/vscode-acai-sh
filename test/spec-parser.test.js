@@ -1,6 +1,8 @@
 /**
  * Makes sure specs are read correctly. If they aren't, ACIDs jump to the wrong line, or are
  * flagged when they shouldn't be.
+ *
+ * @see parseSpec
  */
 
 const assert = require('assert');
