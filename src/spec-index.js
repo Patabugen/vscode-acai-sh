@@ -23,9 +23,65 @@ class SpecIndex {
     #specs = new Map();
 
     /**
-     * Finds and parses every spec in the workspace again.
+     * Each reload waits for the one before it, so an older reload can't finish last and put back
+     * specs that have since changed.
      */
-    async reload() {
+    #queue = Promise.resolve();
+
+    /**
+     * The reload waiting in the queue that hasn't started yet, if there is one.
+     *
+     * @type {Promise<void> | undefined}
+     */
+    #waiting;
+
+    /**
+     * Finds and parses every spec in the workspace again.
+     *
+     * Calls made before a queued reload starts share it, since it will see their changes too. This
+     * turns a burst of file events, such as a branch switch, into one or two reloads.
+     *
+     * @returns {Promise<void>}
+     */
+    reload() {
+        if (this.#waiting) {
+            return this.#waiting;
+        }
+
+        const run = this.#queue.then(() => {
+            this.#waiting = undefined;
+
+            return this.#load();
+        });
+
+        this.#waiting = run;
+
+        // A failed reload mustn't stop the ones queued after it.
+        this.#queue = run.catch(() => {});
+
+        return run;
+    }
+
+    /**
+     * Reloads whenever a spec is created, saved or deleted, or a workspace folder is added or
+     * removed (acid-links.SPECS.2). Dispose the result to stop.
+     *
+     * @returns {vscode.Disposable}
+     */
+    watch() {
+        const reload = () => this.reload();
+        const watcher = vscode.workspace.createFileSystemWatcher('**/*.feature.yaml');
+
+        return vscode.Disposable.from(
+            watcher,
+            watcher.onDidCreate(reload),
+            watcher.onDidChange(reload),
+            watcher.onDidDelete(reload),
+            vscode.workspace.onDidChangeWorkspaceFolders(reload),
+        );
+    }
+
+    async #load() {
         // acid-links.SPECS.1
         const uris = await vscode.workspace.findFiles('**/*.feature.yaml', '**/node_modules/**');
 
@@ -35,9 +91,16 @@ class SpecIndex {
         for (const uri of uris) {
             const key = uri.toString();
 
-            try {
-                const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
+            let text;
 
+            try {
+                text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
+            } catch {
+                // The file was deleted after it was found, so it's no longer a spec.
+                continue;
+            }
+
+            try {
                 specs.set(key, { uri, spec: parseSpec(text) });
             } catch {
                 // Keep the last version that parsed, so refs don't all turn into warnings while a typo

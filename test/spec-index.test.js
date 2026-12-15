@@ -9,6 +9,7 @@ const assert = require('assert');
 const vscode = require('vscode');
 const { SpecIndex } = require('../src/spec-index');
 const { findReferences } = require('../src/reference-finder');
+const { waitFor } = require('./helpers');
 
 // The folder the test copy of VS Code opens. Each test writes the specs it needs into it.
 const workspaceUri = vscode.workspace.workspaceFolders[0].uri;
@@ -28,8 +29,17 @@ async function writeFile(relativePath, text) {
 }
 
 suite('SpecIndex', () => {
-    // Empty the workspace after each test, so no test sees another test's specs.
+    /**
+     * Watchers started by a test, stopped after it.
+     *
+     * @type {vscode.Disposable[]}
+     */
+    const watchers = [];
+
+    // Stop watching and empty the workspace after each test, so no test sees another test's specs.
     teardown(async () => {
+        watchers.splice(0).forEach((watcher) => watcher.dispose());
+
         for (const [name] of await vscode.workspace.fs.readDirectory(workspaceUri)) {
             if (name !== '.gitignore') {
                 await vscode.workspace.fs.delete(vscode.Uri.joinPath(workspaceUri, name), { recursive: true });
@@ -127,6 +137,67 @@ constraints:
         assert.strictEqual(target.line, 3);
     });
 
+    test('acid-links.SPECS.2: picks up a spec when it is created', async () => {
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First`;
+        const [ref] = findReferences('my-feature.ITEMS.1');
+        const index = new SpecIndex();
+        await index.reload();
+        watchers.push(index.watch());
+
+        await writeFile('features/my-feature.feature.yaml', yaml);
+
+        await waitFor(() => index.resolve(ref).length === 1, 'The new spec was never picked up');
+    });
+
+    test('acid-links.SPECS.2: picks up a spec when it is saved', async () => {
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First`;
+        const savedYaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            2: Second`;
+        await writeFile('features/my-feature.feature.yaml', yaml);
+        const [removedRef] = findReferences('my-feature.ITEMS.1');
+        const [addedRef] = findReferences('my-feature.ITEMS.2');
+        const index = new SpecIndex();
+        await index.reload();
+        watchers.push(index.watch());
+
+        await writeFile('features/my-feature.feature.yaml', savedYaml);
+
+        await waitFor(() => index.resolve(addedRef).length === 1, 'The saved spec was never picked up');
+        assert.deepStrictEqual(index.resolve(removedRef), [], 'ITEMS.1 was removed from the spec');
+    });
+
+    test('acid-links.SPECS.2: drops a spec when it is deleted', async () => {
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First`;
+        const specUri = await writeFile('features/my-feature.feature.yaml', yaml);
+        const [ref] = findReferences('my-feature.ITEMS.1');
+        const index = new SpecIndex();
+        await index.reload();
+        watchers.push(index.watch());
+
+        await vscode.workspace.fs.delete(specUri);
+
+        await waitFor(() => index.resolve(ref).length === 0, 'The deleted spec was never dropped');
+    });
+
     // Edge cases
 
     test('acid-links.REFERENCES.2: resolves an ACID to a deprecated requirement', async () => {
@@ -182,6 +253,16 @@ components:
         const targets = index.resolve(ref);
 
         assert.deepStrictEqual(targets, [], 'A spec inside node_modules should be skipped');
+    });
+
+    test('acid-links.SPECS.2: shares one reload between calls made before it starts', async () => {
+        const index = new SpecIndex();
+
+        const firstReload = index.reload();
+        const secondReload = index.reload();
+
+        assert.strictEqual(firstReload, secondReload, 'A burst of changes should share one reload');
+        await firstReload;
     });
 
     // Error handling
