@@ -27,6 +27,10 @@ There is nothing to set up. Open a workspace that has specs, then open any file 
 
 TODO: Add a screenshot.
 
+## Known issues
+
+- `deprecated: true` on a whole component or constraint is ignored. Only `deprecated` on a single requirement marks it as deprecated.
+
 ## Release notes
 
 See [CHANGELOG.md](CHANGELOG.md).

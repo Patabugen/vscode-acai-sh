@@ -7,6 +7,7 @@ const vscode = require('vscode');
 const { SpecIndex } = require('./src/spec-index');
 const { definitionsAt } = require('./src/reference-navigator');
 const { startHighlighting } = require('./src/reference-highlighter-valid');
+const { startFlaggingInvalidReferences } = require('./src/reference-highlighter-invalid');
 
 /**
  * @param {vscode.ExtensionContext} context
@@ -18,6 +19,7 @@ async function activate(context) {
     context.subscriptions.push(
         index.watch(),
         startHighlighting(index),
+        startFlaggingInvalidReferences(index),
         // Every file type, saved or not (acid-links.REFERENCES.1).
         vscode.languages.registerDefinitionProvider([{ scheme: 'file' }, { scheme: 'untitled' }], {
             provideDefinition: (document, position) => definitionsAt(index, document, position),
