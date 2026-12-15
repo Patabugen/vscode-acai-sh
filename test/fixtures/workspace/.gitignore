@@ -1,0 +1,4 @@
+# The folder the test copy of VS Code opens. Tests write the specs they need here and delete them
+# afterwards, so nothing else in it should be committed.
+*
+!.gitignore
