@@ -1,0 +1,42 @@
+feature:
+    name: acid-links
+    product: vscode-acai
+    description: |
+        Highlights ACID references in open files and takes the user to the requirement in its spec.
+
+components:
+    SPECS:
+        requirements:
+            1: Every `*.feature.yaml` file in the open workspace folders is a spec, except files in folders the workspace excludes from search, such as `node_modules`.
+            2: Changes to specs take effect when a spec is saved, created or deleted, without reloading the window.
+            3: When a spec can't be parsed, the last version of it that parsed stays in use.
+            3-note: Stops every ref to a spec turning into a warning while a typo is fixed.
+
+    REFERENCES:
+        description: |
+            "ACID" = a full reference such as `my-feature.COMPONENT.1-1`.
+            "Partial ref" = a feature and a component or constraint only, such as `my-feature.COMPONENT`.
+        requirements:
+            1: ACIDs and partial refs are found anywhere in the text of an open file, whatever its file type.
+            2: An ACID resolves when a spec with that feature name has that requirement or sub-requirement.
+            3: A partial ref resolves when a spec with that feature name has that component or constraint.
+            3-1: A partial ref that doesn't resolve is plain text. It is not highlighted, linked or flagged.
+            3-note: Partial refs look like ordinary code, such as `os.EOL`, so only resolved ones count.
+            4: Resolved ACIDs and partial refs are always highlighted, not only on hover.
+
+    NAVIGATION:
+        requirements:
+            1: Go to Definition on a resolved ACID opens its spec at the requirement's line.
+            2: Go to Definition on a resolved partial ref opens its spec at the component's or constraint's line.
+            3: When more than one spec has the feature name, Go to Definition offers every match.
+            3-note: Go to Definition covers Cmd/Ctrl+click, F12 and Peek.
+
+    DIAGNOSTICS:
+        requirements:
+            1: An ACID that doesn't resolve is flagged as a warning.
+            2: An ACID that resolves to a deprecated requirement is flagged as deprecated. Go to Definition still works on it.
+            3: Flags appear only for open files.
+
+    HOVER:
+        description: Shows a requirement's text when hovering its ACID. Later work.
+        requirements: {}
