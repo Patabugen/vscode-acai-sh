@@ -1,7 +1,7 @@
 import globals from "globals";
 
 export default [{
-    ignores: [".reference/"],
+    ignores: [".reference/", ".vscode-test/"],
 }, {
     files: ["**/*.js"],
     languageOptions: {

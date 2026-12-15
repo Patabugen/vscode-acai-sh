@@ -1,0 +1,22 @@
+feature:
+    name: my-feature
+    product: my-product
+components:
+    ITEMS:
+        requirements:
+            1: First
+            1-1: Sub
+            1-note: Note
+            2:
+                requirement: Object form
+            3:
+                requirement: Old
+                deprecated: true
+    OLD:
+        deprecated: true
+        requirements:
+            1: Deprecated component, ignored for now
+constraints:
+    RULES:
+        requirements:
+            1: Rule
