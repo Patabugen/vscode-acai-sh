@@ -19,7 +19,7 @@ description: "Records this project's test priorities: high-risk areas, must-test
 - Start an inline YAML spec straight after the backtick at column 0, so `feature:` is line 0.
 - Add a failure message where a bare failure wouldn't explain itself, such as an empty-array check.
 - Open every test and source file with a short comment saying why it exists, not how it works.
-- End that comment with an `@see` to its partner: the function's name in a test file, the test file's path from the repo root in a source file.
+- End that comment with an `@see` to its partner: in a test file, the function's name, or the source file's path from the repo root when the test drives it through VS Code; in a source file, the test file's path from the repo root.
 - Name fixture specs that must not be read as real `.yaml`, not `.feature.yaml`.
 
 **Don't**
