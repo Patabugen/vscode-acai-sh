@@ -1,3 +1,9 @@
+/**
+ * Reads a spec so the extension knows which ACIDs are real, and where each one lives.
+ *
+ * Everything that links, highlights or flags an ACID relies on what this file finds.
+ */
+
 const { LineCounter, isMap, isScalar, parseDocument } = require('yaml');
 
 /**

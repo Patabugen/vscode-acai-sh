@@ -1,62 +1,142 @@
+/**
+ * Makes sure specs are read correctly. If they aren't, ACIDs jump to the wrong line, or are
+ * flagged when they shouldn't be.
+ */
+
 const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
 const { parseSpec } = require('../src/spec-parser');
 
-/**
- * Test we can parse an Acai feature file.
- *
- * @param {string} name
- */
-function loadSpec(name) {
-    return parseSpec(fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8'));
-}
-
-// Lines count from 0, as VS Code does: the editor's line 7 is line 6 here.
+// Each spec starts straight after its opening backtick, and lines count from 0 as VS Code does,
+// so `feature:` is line 0. The YAML sits at column 0 so its own indentation stays correct.
 suite('parseSpec', () => {
-    const spec = loadSpec('spec-parser.yaml');
-
     test('reads the feature name', () => {
+        const yaml = `feature:
+    name: my-feature`;
+
+        const spec = parseSpec(yaml);
+
         assert.strictEqual(spec.featureName, 'my-feature');
     });
 
     test('acid-links.REFERENCES.3: reads a component and its line', () => {
-        assert.strictEqual(spec.groups.ITEMS.line, 4);
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First`;
+
+        const spec = parseSpec(yaml);
+
+        assert.strictEqual(spec.groups.ITEMS.line, 3);
     });
 
     test('acid-links.REFERENCES.3: reads a constraint and its line', () => {
-        assert.strictEqual(spec.groups.RULES.line, 19);
+        const yaml = `feature:
+    name: my-feature
+constraints:
+    RULES:
+        requirements:
+            1: Rule`;
+
+        const spec = parseSpec(yaml);
+
+        assert.strictEqual(spec.groups.RULES.line, 3);
     });
 
     test('acid-links.REFERENCES.2: reads a requirement and its line', () => {
-        assert.deepStrictEqual(spec.groups.ITEMS.requirements['1'], { line: 6, deprecated: false });
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First`;
+
+        const spec = parseSpec(yaml);
+
+        assert.deepStrictEqual(spec.groups.ITEMS.requirements['1'], { line: 5, deprecated: false });
     });
 
     test('acid-links.REFERENCES.2: reads a sub-requirement', () => {
-        assert.deepStrictEqual(spec.groups.ITEMS.requirements['1-1'], { line: 7, deprecated: false });
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1-1: Sub`;
+
+        const spec = parseSpec(yaml);
+
+        assert.deepStrictEqual(spec.groups.ITEMS.requirements['1-1'], { line: 5, deprecated: false });
     });
 
     test('acid-links.REFERENCES.2: reads a requirement written as an object', () => {
-        assert.deepStrictEqual(spec.groups.ITEMS.requirements['2'], { line: 9, deprecated: false });
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            2:
+                requirement: Object form`;
+
+        const spec = parseSpec(yaml);
+
+        assert.deepStrictEqual(spec.groups.ITEMS.requirements['2'], { line: 5, deprecated: false });
     });
 
     test('acid-links.REFERENCES.2: skips notes', () => {
-        assert.strictEqual(spec.groups.ITEMS.requirements['1-note'], undefined);
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First
+            1-note: Note`;
+
+        const spec = parseSpec(yaml);
+
+        assert.strictEqual(spec.groups.ITEMS.requirements['1-note'], undefined, 'A note should not be read as a requirement');
     });
 
     test('acid-links.DIAGNOSTICS.2: marks a deprecated requirement', () => {
-        assert.deepStrictEqual(spec.groups.ITEMS.requirements['3'], { line: 11, deprecated: true });
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1:
+                requirement: Old
+                deprecated: true`;
+
+        const spec = parseSpec(yaml);
+
+        assert.deepStrictEqual(spec.groups.ITEMS.requirements['1'], { line: 5, deprecated: true });
     });
 
     test('acid-links.DIAGNOSTICS.2: ignores deprecated on a whole component', () => {
-        assert.deepStrictEqual(spec.groups.OLD.requirements['1'], { line: 17, deprecated: false });
+        const yaml = `feature:
+    name: my-feature
+components:
+    OLD:
+        deprecated: true
+        requirements:
+            1: First`;
+
+        const spec = parseSpec(yaml);
+
+        assert.deepStrictEqual(spec.groups.OLD.requirements['1'], { line: 6, deprecated: false });
     });
 
     test('acid-links.SPECS.3: throws on broken YAML', () => {
-        assert.throws(() => parseSpec('feature: ['));
+        const brokenYaml = 'feature: [';
+
+        assert.throws(() => parseSpec(brokenYaml));
     });
 
     test('acid-links.SPECS.3: throws on a spec with no feature.name', () => {
-        assert.throws(() => parseSpec('feature:\n    product: my-product\n'));
+        const specWithNoName = `feature:
+    product: my-product`;
+
+        assert.throws(() => parseSpec(specWithNoName));
     });
 });
