@@ -7,7 +7,7 @@ feature:
 components:
     SPECS:
         requirements:
-            1: Every `*.feature.yaml` file in the open workspace folders is a spec, except files in folders the workspace excludes from search, such as `node_modules`.
+            1: Every `*.feature.yaml` file in the open workspace folders is a spec, except files inside a `node_modules` folder.
             2: Changes to specs take effect when a spec is saved, created or deleted, without reloading the window.
             3: When a spec can't be parsed, the last version of it that parsed stays in use.
             3-note: Stops every ref to a spec turning into a warning while a typo is fixed.
