@@ -1,3 +1,29 @@
-function activate() {}
+/**
+ * Starts the extension: loads the workspace's specs, keeps them up to date, and plugs the ACID
+ * features into VS Code.
+ */
+
+const vscode = require('vscode');
+const { SpecIndex } = require('./src/spec-index');
+const { definitionsAt } = require('./src/definitions');
+
+/**
+ * @param {vscode.ExtensionContext} context
+ */
+async function activate(context) {
+    const index = new SpecIndex();
+
+    // VS Code disposes everything in `subscriptions` when the extension stops.
+    context.subscriptions.push(
+        index.watch(),
+        // Every file type, saved or not (acid-links.REFERENCES.1).
+        vscode.languages.registerDefinitionProvider([{ scheme: 'file' }, { scheme: 'untitled' }], {
+            provideDefinition: (document, position) => definitionsAt(index, document, position),
+        }),
+    );
+
+    // Waiting for the first load means activation finishes once specs are ready, which tests rely on.
+    await index.reload();
+}
 
 module.exports = { activate };

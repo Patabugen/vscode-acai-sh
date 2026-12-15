@@ -9,24 +9,7 @@ const assert = require('assert');
 const vscode = require('vscode');
 const { SpecIndex } = require('../src/spec-index');
 const { findReferences } = require('../src/reference-finder');
-const { waitFor } = require('./helpers');
-
-// The folder the test copy of VS Code opens. Each test writes the specs it needs into it.
-const workspaceUri = vscode.workspace.workspaceFolders[0].uri;
-
-/**
- * Writes a file into the test workspace and returns its URI.
- *
- * @param {string} relativePath
- * @param {string} text
- */
-async function writeFile(relativePath, text) {
-    const uri = vscode.Uri.joinPath(workspaceUri, relativePath);
-
-    await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(text));
-
-    return uri;
-}
+const { emptyWorkspace, waitFor, writeFile } = require('./helpers');
 
 suite('SpecIndex', () => {
     /**
@@ -39,12 +22,7 @@ suite('SpecIndex', () => {
     // Stop watching and empty the workspace after each test, so no test sees another test's specs.
     teardown(async () => {
         watchers.splice(0).forEach((watcher) => watcher.dispose());
-
-        for (const [name] of await vscode.workspace.fs.readDirectory(workspaceUri)) {
-            if (name !== '.gitignore') {
-                await vscode.workspace.fs.delete(vscode.Uri.joinPath(workspaceUri, name), { recursive: true });
-            }
-        }
+        await emptyWorkspace();
     });
 
     // Happy path
