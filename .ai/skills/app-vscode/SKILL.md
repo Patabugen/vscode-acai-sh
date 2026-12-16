@@ -1,6 +1,6 @@
 ---
 name: app-vscode
-description: "Points to this project's local VS Code extension docs and `vscode` API types. Use whenever you write, change, review or plan code that touches the VS Code API: `require('vscode')`, `contributes` or `activationEvents` in `package.json`, commands, providers, decorations, webviews, settings or the test runner. Skip for acai specs, which `app-acai` covers."
+description: "Points to this project's local VS Code extension docs and `vscode` API types. Use whenever you write, change, review or plan code that touches the VS Code API: `require('vscode')`, `contributes` or `activationEvents` in `package.json`, commands, providers, decorations, webviews, settings, the test runner or packaging (`.vscodeignore`). Skip for acai specs, which `app-acai` covers."
 ---
 
 # VS Code extension work
@@ -35,3 +35,16 @@ Search these files rather than trusting memory. This repo pins a VS Code version
 - Edit anything in `.reference/`.
 - Update the submodule unless the user asks.
 - Use proposed APIs (`enabledApiProposals`).
+
+## Packaging
+
+`.vscodeignore` is an allow-list: only files it adds back with `!path` get packaged.
+
+**Do**
+
+- Add a `!path` line for each new runtime file outside `src/`.
+- Check the package with `npx @vscode/vsce ls`.
+
+**Don't**
+
+- Add `files` to `package.json`. `vsce` then drops `yaml` and the extension won't start.

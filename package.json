@@ -1,8 +1,23 @@
 {
   "name": "acai-sh",
-  "displayName": "acai.sh",
-  "description": "Makes ACID references clickable and have inline info",
+  "displayName": "acai.sh (unofficial)",
+  "description": "Makes ACID references clickable",
   "version": "0.0.1",
+  "publisher": "Patabugen",
+  "author": {
+    "name": "Patabugen",
+    "url": "https://www.patabugen.co.uk"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Patabugen/vscode-acai-sh.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Patabugen/vscode-acai-sh/issues"
+  },
+  "homepage": "https://github.com/Patabugen/vscode-acai-sh#readme",
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.150.0"
   },

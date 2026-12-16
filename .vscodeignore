@@ -1,12 +1,11 @@
-.vscode/**
-.vscode-test/**
-test/**
-.gitignore
-.yarnrc
-vsc-extension-quickstart.md
-**/jsconfig.json
-**/*.map
-**/eslint.config.mjs
-**/.vscode-test.*
-.reference/**
-.gitmodules
+# Allow-list: ignore everything, then add back only what the extension needs.
+# Untracked local files (such as .context) would otherwise be packaged, since vsce ignores .gitignore.
+**
+!extension.js
+!src/**
+!LICENSE
+!README.md
+!CHANGELOG.md
+!images/icon.png
+# Production dependencies only: vsce never collects dev dependencies.
+!node_modules/**
