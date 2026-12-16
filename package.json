@@ -25,7 +25,8 @@
     "Other"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "workspaceContains:**/*.feature.yaml",
+    "onLanguage:yaml"
   ],
   "main": "./extension.js",
   "scripts": {
