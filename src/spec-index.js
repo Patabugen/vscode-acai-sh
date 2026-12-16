@@ -72,8 +72,8 @@ class SpecIndex {
     }
 
     /**
-     * Reloads whenever a spec is created, saved or deleted, or a workspace folder is added or
-     * removed (acid-links.SPECS.2). Dispose the result to stop.
+     * Reloads whenever a spec is created, saved or deleted, a folder is created or deleted, or a
+     * workspace folder is added or removed (acid-links.SPECS.2). Dispose the result to stop.
      *
      * @returns {vscode.Disposable}
      */
@@ -81,13 +81,49 @@ class SpecIndex {
         const reload = () => this.reload();
         const watcher = vscode.workspace.createFileSystemWatcher('**/*.feature.yaml');
 
+        // Deleting or moving a folder may report only the folder, not the specs inside it.
+        const folderWatcher = vscode.workspace.createFileSystemWatcher('**', false, true, false);
+
         return vscode.Disposable.from(
             watcher,
             watcher.onDidCreate(reload),
             watcher.onDidChange(reload),
             watcher.onDidDelete(reload),
+            folderWatcher,
+            folderWatcher.onDidCreate((uri) => this.#reloadIfFolder(uri)),
+            folderWatcher.onDidDelete((uri) => this.#reloadIfHoldsSpec(uri)),
             vscode.workspace.onDidChangeWorkspaceFolders(reload),
         );
+    }
+
+    /**
+     * Reloads if `uri` is a folder, since it may hold specs.
+     *
+     * @param {vscode.Uri} uri
+     */
+    async #reloadIfFolder(uri) {
+        try {
+            const { type } = await vscode.workspace.fs.stat(uri);
+
+            if (type & vscode.FileType.Directory) {
+                await this.reload();
+            }
+        } catch {
+            // It was deleted again straight away, or the reload failed. The next event retries.
+        }
+    }
+
+    /**
+     * Reloads if a known spec was inside the deleted folder `uri`.
+     *
+     * @param {vscode.Uri} uri
+     */
+    #reloadIfHoldsSpec(uri) {
+        const prefix = `${uri.toString()}/`;
+
+        if ([...this.#specs.keys()].some((key) => key.startsWith(prefix))) {
+            this.reload();
+        }
     }
 
     async #load() {

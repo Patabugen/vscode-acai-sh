@@ -245,6 +245,57 @@ components:
         assert.deepStrictEqual(targets, [], 'A spec inside node_modules should be skipped');
     });
 
+    test('acid-links.SPECS.2: follows specs when their folder is renamed', async () => {
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First`;
+        const oldSpecUri = await writeFile('features/editor/my-feature.feature.yaml', yaml);
+        const oldFolderUri = vscode.Uri.joinPath(oldSpecUri, '..');
+        const newFolderUri = vscode.Uri.joinPath(oldSpecUri, '..', '..', 'ui');
+        const newSpecUri = vscode.Uri.joinPath(newFolderUri, 'my-feature.feature.yaml');
+        const [ref] = findReferences('my-feature.ITEMS.1');
+        const index = new SpecIndex();
+        await index.reload();
+        watchers.push(index.watch());
+
+        await vscode.workspace.fs.rename(oldFolderUri, newFolderUri);
+
+        await waitFor(() => {
+            const targets = index.resolve(ref);
+
+            return targets.length === 1 && targets[0].uri.toString() === newSpecUri.toString();
+        }, 'The renamed folder was never picked up in place of the old one');
+    });
+
+    test('acid-links.SPECS.2: drops specs when their folder is deleted', async () => {
+        const yaml = `feature:
+    name: my-feature
+components:
+    ITEMS:
+        requirements:
+            1: First`;
+        const specUri = await writeFile('features/editor/my-feature.feature.yaml', yaml);
+        const folderUri = vscode.Uri.joinPath(specUri, '..');
+        const [ref] = findReferences('my-feature.ITEMS.1');
+        const index = new SpecIndex();
+        await index.reload();
+        let reloaded = false;
+        index.onDidChange(() => {
+            reloaded = true;
+        });
+        watchers.push(index.watch());
+        // The folder watcher takes a moment to start, so wait until it reports a new folder.
+        await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(folderUri, '..', '..', 'ready'));
+        await waitFor(() => reloaded, 'The folder watcher never started');
+
+        await vscode.workspace.fs.delete(folderUri, { recursive: true });
+
+        await waitFor(() => index.resolve(ref).length === 0, 'The deleted folder\'s spec was never dropped');
+    });
+
     test('acid-links.SPECS.2: shares one reload between calls made before it starts', async () => {
         const index = new SpecIndex();
 
