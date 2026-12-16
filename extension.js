@@ -8,6 +8,7 @@ const { SpecIndex } = require('./src/spec-index');
 const { definitionsAt } = require('./src/reference-navigator');
 const { startHighlighting } = require('./src/reference-highlighter-valid');
 const { startFlaggingInvalidReferences } = require('./src/reference-highlighter-invalid');
+const { suggestYamlExtension } = require('./src/yaml-extension-suggester');
 
 /**
  * @param {vscode.ExtensionContext} context
@@ -28,6 +29,9 @@ async function activate(context) {
 
     // Waiting for the first load means activation finishes once specs are ready, which tests rely on.
     await index.reload();
+
+    // Not awaited, so activation doesn't wait for the user to answer.
+    suggestYamlExtension(index, context.globalState);
 }
 
 module.exports = { activate };

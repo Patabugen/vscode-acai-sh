@@ -29,6 +29,14 @@
     "onLanguage:yaml"
   ],
   "main": "./extension.js",
+  "contributes": {
+    "yamlValidation": [
+      {
+        "fileMatch": "*.feature.yaml",
+        "url": "./schemas/feature.schema.json"
+      }
+    ]
+  },
   "scripts": {
     "lint": "eslint .",
     "pretest": "npm run lint",
@@ -41,6 +49,7 @@
     "@types/vscode": "^1.150.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.0.0",
+    "ajv": "^8.20.0",
     "eslint": "^10.5.0",
     "globals": "^17.15.0"
   },

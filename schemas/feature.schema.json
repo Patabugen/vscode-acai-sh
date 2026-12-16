@@ -1,0 +1,80 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "acai.sh feature spec",
+    "description": "The feature.yaml format from https://acai.sh/feature-yaml.",
+    "type": "object",
+    "required": ["feature"],
+    "properties": {
+        "feature": {
+            "description": "Feature metadata.",
+            "type": "object",
+            "required": ["name", "product"],
+            "properties": {
+                "name": {
+                    "description": "Unique within the product. Lower-case letters, numbers, dashes and underscores.",
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]+$"
+                },
+                "product": {
+                    "description": "Letters, numbers, underscores, dashes and full stops.",
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+$"
+                },
+                "description": { "type": "string" },
+                "version": { "description": "Should follow SemVer.", "type": "string" },
+                "prerequisites": {
+                    "description": "External dependencies outside the scope of the spec.",
+                    "type": "array",
+                    "items": { "type": "string" }
+                }
+            }
+        },
+        "components": { "description": "Groups of requirements a user can see.", "$ref": "#/definitions/groups" },
+        "constraints": { "description": "Groups of feature-wide rules.", "$ref": "#/definitions/groups" }
+    },
+    "definitions": {
+        "groups": {
+            "type": "object",
+            "propertyNames": { "pattern": "^[A-Z0-9_]+$" },
+            "additionalProperties": { "$ref": "#/definitions/group" }
+        },
+        "group": {
+            "type": "object",
+            "required": ["requirements"],
+            "properties": {
+                "name": { "type": "string" },
+                "description": { "type": "string" },
+                "deprecated": { "type": "boolean" },
+                "requirements": { "$ref": "#/definitions/requirements" }
+            }
+        },
+        "requirements": {
+            "description": "Keyed `1`, a sub-requirement `1-1`, or a note `1-note` or `1-1-note`.",
+            "type": "object",
+            "propertyNames": { "pattern": "^[0-9]+(-[1-9][0-9]*)?(-note)?$" },
+            "patternProperties": {
+                "^[0-9]+(-[1-9][0-9]*)?$": { "$ref": "#/definitions/requirement" },
+                "-note$": { "type": "string" }
+            }
+        },
+        "requirement": {
+            "oneOf": [
+                { "type": "string" },
+                {
+                    "type": "object",
+                    "required": ["requirement"],
+                    "properties": {
+                        "requirement": { "type": "string" },
+                        "note": { "type": "string" },
+                        "deprecated": { "type": "boolean" },
+                        "replaced_by": {
+                            "description": "The ACIDs that replace this requirement.",
+                            "type": "array",
+                            "items": { "type": "string", "pattern": "^[a-z0-9_-]+\\.[A-Z0-9_]+\\.[0-9]+(-[1-9][0-9]*)?$" }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

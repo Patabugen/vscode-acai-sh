@@ -25,6 +25,13 @@ class SpecIndex {
     #onDidChange = new vscode.EventEmitter();
 
     /**
+     * Whether the last reload found at least one spec that parsed.
+     */
+    get hasSpecs() {
+        return this.#specs.size > 0;
+    }
+
+    /**
      * Fires after every reload, so anything showing refs can refresh.
      *
      * @type {vscode.Event<void>}

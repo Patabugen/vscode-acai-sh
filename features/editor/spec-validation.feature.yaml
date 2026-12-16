@@ -1,0 +1,25 @@
+feature:
+    name: spec-validation
+    product: vscode-acai
+    description: |
+        Checks specs against the acai.sh feature.yaml format while they are edited.
+
+components:
+    FORMAT:
+        description: |
+            "Format" = the rules at https://acai.sh/feature-yaml.
+        requirements:
+            1: A spec that breaks the format shows a problem on the key or value that breaks it.
+            2: Keys that the format doesn't define are allowed.
+            3: A component or constraint with an empty `requirements` map is valid.
+
+    REQUIREMENTS:
+        requirements:
+            1: Checks only run when Red Hat's YAML extension (`redhat.vscode-yaml`) is installed.
+            2: When the workspace has a spec and Red Hat's YAML extension isn't installed, a notification suggests installing it, with Install and Don't Ask Again buttons.
+
+constraints:
+    IMPLEMENTATION:
+        description: Decisions made on how these features are implemented
+        requirements:
+            1: The format is shipped as a JSON Schema and registered for every `*.feature.yaml` file.

@@ -16,6 +16,7 @@ This is an unofficial extension. It is not made by or affiliated with [acai.sh](
 
 - VS Code 1.150 or later.
 - A workspace with at least one `*.feature.yaml` spec.
+- Optional: Red Hat's [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml), to enable `feature.yaml` validation.
 
 ## Installation
 
