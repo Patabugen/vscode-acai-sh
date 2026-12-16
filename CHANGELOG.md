@@ -6,4 +6,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
-- Initial release
+- Initial release with:
+- Feature File Validation
+- Flag invalid ACID references as warnings
+- Make ACID references clickable

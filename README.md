@@ -12,6 +12,26 @@ This is an unofficial extension. It is not made by or affiliated with [acai.sh](
 
 [acai.sh](https://acai.sh) specs (`*.feature.yaml` files) give every requirement an ID called an ACID, such as `my-feature.COMPONENT.1-1`. Code, tests and other specs cite these ACIDs in comments. This extension finds them and links them back to their specs.
 
+### Clickable ACID references
+ACID references in your codebase become clickable (Ctrl/Cmd + Click) to take you to the feature file.
+
+<p align="center">
+  <a href="images/screenshots/clickable-references.png"><img src="images/screenshots/clickable-references.png" alt="A clickable ACID reference in the editor" height="192"></a>
+</p>
+
+Invalid references are highlighted as errors:
+
+<p align="center">
+  <a href="images/screenshots/invalid-reference.png"><img src="images/screenshots/invalid-reference.png" alt="An invalid ACID reference highlighted as an error" height="200"></a>
+</p>
+
+### Spec Validation
+Adds inline validation to `feature.yaml` files:
+
+<p align="center">
+  <a href="images/screenshots/spec-validation.png"><img src="images/screenshots/spec-validation.png" alt="Inline validation errors in a feature.yaml file" height="200"></a>
+</p>
+
 ## Requirements
 
 - VS Code 1.150 or later.
@@ -23,10 +43,11 @@ This is an unofficial extension. It is not made by or affiliated with [acai.sh](
 Search for **acai.sh** in the Extensions view (Cmd/Ctrl+Shift+X) and select **Install**.
 
 ## Usage
+Works out the box, there are no settings or setup steps.
 
-There is nothing to set up. Open a workspace that has specs, then open any file that cites an ACID.
+After installing the extension find an ACID reference and try cmd/ctrl + clicking on it.
 
-TODO: Add a screenshot.
+For `feature.yaml` syntax validation make sure Red Hat's [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml) is installed.
 
 ## Known issues
 
