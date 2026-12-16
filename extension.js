@@ -6,6 +6,7 @@
 const vscode = require('vscode');
 const { SpecIndex } = require('./src/spec-index');
 const { definitionsAt } = require('./src/reference-navigator');
+const { linksIn } = require('./src/reference-document-links');
 const { startHighlighting } = require('./src/reference-highlighter-valid');
 const { startFlaggingInvalidReferences } = require('./src/reference-highlighter-invalid');
 const { suggestYamlExtension } = require('./src/yaml-extension-suggester');
@@ -24,6 +25,9 @@ async function activate(context) {
         // Every file type, saved or not (acid-links.REFERENCES.1).
         vscode.languages.registerDefinitionProvider([{ scheme: 'file' }, { scheme: 'untitled' }], {
             provideDefinition: (document, position) => definitionsAt(index, document, position),
+        }),
+        vscode.languages.registerDocumentLinkProvider([{ scheme: 'file' }, { scheme: 'untitled' }], {
+            provideDocumentLinks: (document) => linksIn(index, document),
         }),
     );
 
