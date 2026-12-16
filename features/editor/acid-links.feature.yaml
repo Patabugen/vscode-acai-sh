@@ -40,3 +40,9 @@ components:
     HOVER:
         description: Shows a requirement's text when hovering its ACID. Later work.
         requirements: {}
+
+constraints:
+    DUMMY:
+        description: A placeholder, so the examples have a constraint to point at.
+        requirements:
+            1: We must have a constraint.
